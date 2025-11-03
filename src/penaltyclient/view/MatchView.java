@@ -48,6 +48,7 @@ public class MatchView extends Application {
     private Pane gamePane;
     
     private Text resultTextOverlay;
+    private Text roleTextOverlay;
     private MediaPlayer backgroundMusicPlayer;
     private Media goalSoundMedia;
     private Media saveSoundMedia;
@@ -56,11 +57,11 @@ public class MatchView extends Application {
     private Image ballImage;
 
     private ImageView goalkeeperImageView;
-    private Image goalkeeperStandingImage; // Ảnh đứng yên (word-image-3.png)
+    private Image goalkeeperStandingImage; // Ảnh đứng yên
     private Image[] goalkeeperImages = new Image[6]; // Mảng 6 ảnh động tác
     
-    private Image goalkeeperStandingImageRecolored; // Ảnh đứng yên (đã đổi màu)
-    private Image[] goalkeeperImagesRecolored = new Image[6]; // Mảng 6 ảnh (đã đổi màu)
+    private Image goalkeeperStandingImageRecolored; // Ảnh đứng yên
+    private Image[] goalkeeperImagesRecolored = new Image[6]; // Mảng 6 ảnh
 
     // Biến cờ để quyết định dùng bộ ảnh nào
     private boolean useRecoloredGoalkeeper = false;
@@ -141,7 +142,14 @@ public class MatchView extends Application {
         
         pane.getChildren().add(resultTextOverlay);
         StackPane.setAlignment(resultTextOverlay, Pos.CENTER); // Đặt ở giữa
+        
+        roleTextOverlay = new Text("");
+        roleTextOverlay.setFont(Font.font("Arial", FontWeight.BOLD, 70));
+        roleTextOverlay.setEffect(new javafx.scene.effect.DropShadow(8, Color.BLACK));
+        roleTextOverlay.setVisible(false);
 
+        pane.getChildren().add(roleTextOverlay);
+        StackPane.setAlignment(roleTextOverlay, Pos.CENTER);
         // 5. Tạo Scene và thiết lập Stage
         Scene scene = new Scene(pane, SCENE_WIDTH, SCENE_HEIGHT);
         setupControls(scene); // Thiết lập sự kiện phím
@@ -205,39 +213,73 @@ public class MatchView extends Application {
     }
     
     private void loadSounds() {
-    try {
-        // --- Nhạc nền (Loop) ---
-        URL bgmUrl = getClass().getResource("/penaltyclient/sound/mu.wav");
-        if (bgmUrl != null) {
-            Media bgmMedia = new Media(bgmUrl.toExternalForm());
-            backgroundMusicPlayer = new MediaPlayer(bgmMedia);
-            backgroundMusicPlayer.setCycleCount(MediaPlayer.INDEFINITE); // Lặp vô hạn
-            backgroundMusicPlayer.setVolume(0.3); // Nhạc nền nên để nhỏ
-        } else {
-            System.err.println("Không tìm thấy file: mu.wav");
-        }
+        try {
+            // --- Nhạc nền (Loop) ---
+            URL bgmUrl = getClass().getResource("/penaltyclient/sound/mu.wav");
+            if (bgmUrl != null) {
+                Media bgmMedia = new Media(bgmUrl.toExternalForm());
+                backgroundMusicPlayer = new MediaPlayer(bgmMedia);
+                backgroundMusicPlayer.setCycleCount(MediaPlayer.INDEFINITE); // Lặp vô hạn
+                backgroundMusicPlayer.setVolume(0.3); // Nhạc nền nên để nhỏ
+            } else {
+                System.err.println("Không tìm thấy file: mu.wav");
+            }
 
-        // --- Tiếng Goal (Phát 1 lần) ---
-        URL goalUrl = getClass().getResource("/penaltyclient/sound/siuuu.wav");
-        if (goalUrl != null) {
-            goalSoundMedia = new Media(goalUrl.toExternalForm());
-        } else {
-            System.err.println("Không tìm thấy file: siuuu.wav");
-        }
+            // --- Tiếng Goal (Phát 1 lần) ---
+            URL goalUrl = getClass().getResource("/penaltyclient/sound/siuuu.wav");
+            if (goalUrl != null) {
+                goalSoundMedia = new Media(goalUrl.toExternalForm());
+            } else {
+                System.err.println("Không tìm thấy file: siuuu.wav");
+            }
 
-        URL saveUrl = getClass().getResource("/penaltyclient/sound/save.mp3");
-        if (saveUrl != null) {
-            saveSoundMedia = new Media(saveUrl.toExternalForm());
-        }
-        else {
-            System.err.println("Không tìm thấy file: save.mp3");
-        }
+            URL saveUrl = getClass().getResource("/penaltyclient/sound/save.mp3");
+            if (saveUrl != null) {
+                saveSoundMedia = new Media(saveUrl.toExternalForm());
+            }
+            else {
+                System.err.println("Không tìm thấy file: save.mp3");
+            }
 
-    } catch (Exception e) {
-        System.err.println("Lỗi khi tải âm thanh: " + e.getMessage());
-        e.printStackTrace();
+        } catch (Exception e) {
+            System.err.println("Lỗi khi tải âm thanh: " + e.getMessage());
+            e.printStackTrace();
+        }
     }
-}
+    
+    public void showRoleAnnouncement(String role) {
+        Platform.runLater(() -> {
+            roleTextOverlay.setText("YOU ARE " + role);
+
+            if (role.equals("SHOOTER")) {
+                roleTextOverlay.setFill(Color.WHITE);
+                roleTextOverlay.setStroke(Color.DARKSLATEGRAY);
+            } else { // GOALKEEPER
+                roleTextOverlay.setFill(Color.CYAN);
+                roleTextOverlay.setStroke(Color.DARKBLUE);
+            }
+
+            roleTextOverlay.setVisible(true);
+            roleTextOverlay.setOpacity(1.0);
+            roleTextOverlay.setScaleX(0.5);
+            roleTextOverlay.setScaleY(0.5); 
+
+
+            ScaleTransition st = new ScaleTransition(Duration.millis(300), roleTextOverlay);
+            st.setToX(1.0);
+            st.setToY(1.0);
+            st.setInterpolator(Interpolator.EASE_OUT);
+
+            PauseTransition pause = new PauseTransition(Duration.seconds(1.2)); // Giữ trong 1.2 giây
+
+            FadeTransition fadeOut = new FadeTransition(Duration.seconds(0.5), roleTextOverlay);
+            fadeOut.setToValue(0);
+
+            SequentialTransition sequence = new SequentialTransition(st, pause, fadeOut);
+            sequence.setOnFinished(e -> roleTextOverlay.setVisible(false));
+            sequence.play();
+        });
+    }
     
     public void showTurnResultText(String message, boolean isGoal, String color) {
         Platform.runLater(() -> {

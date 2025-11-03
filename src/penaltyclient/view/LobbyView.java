@@ -81,7 +81,7 @@ public class LobbyView {
         Tab tabLobby = new Tab("Lobby");
         tabLobby.setContent(createOnlinePlayersPane());
         
-        Tab tabHistory = new Tab("Lịch sử đấu");
+        Tab tabHistory = new Tab("History");
         tabHistory.setContent(createMatchHistoryPane());
         // Thêm sự kiện để load data khi nhấn vào tab
         tabHistory.setOnSelectionChanged(e -> {
@@ -90,7 +90,7 @@ public class LobbyView {
             }
         });
 
-        Tab tabRanking = new Tab("Bảng xếp hạng");
+        Tab tabRanking = new Tab("Leaderboard");
         tabRanking.setContent(createRankingPane());
         // Thêm sự kiện để load data khi nhấn vào tab
         tabRanking.setOnSelectionChanged(e -> {
@@ -179,11 +179,11 @@ public class LobbyView {
         tblMatchHistory = new TableView<>(historyList);
         tblMatchHistory.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
 
-        TableColumn<MatchHistoryRecord, String> colOpponent = new TableColumn<>("Đối thủ");
+        TableColumn<MatchHistoryRecord, String> colOpponent = new TableColumn<>("Opponent Name");
         colOpponent.setCellValueFactory(new PropertyValueFactory<>("opponentUsername")); 
-        TableColumn<MatchHistoryRecord, String> colResult = new TableColumn<>("Kết quả");
+        TableColumn<MatchHistoryRecord, String> colResult = new TableColumn<>("Result");
         colResult.setCellValueFactory(new PropertyValueFactory<>("resultString")); // Từ "result"
-        TableColumn<MatchHistoryRecord, String> colDate = new TableColumn<>("Thời gian");
+        TableColumn<MatchHistoryRecord, String> colDate = new TableColumn<>("Start Time");
         colDate.setCellValueFactory(new PropertyValueFactory<>("startTime")); // Từ "date"
 
         tblMatchHistory.getColumns().addAll(colOpponent, colResult, colDate);
@@ -194,17 +194,17 @@ public class LobbyView {
         tblRanking = new TableView<>(rankingList);
         tblRanking.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
 
-        TableColumn<RankingData, Integer> colRank = new TableColumn<>("Hạng");
+        TableColumn<RankingData, Integer> colRank = new TableColumn<>("Rank");
         colRank.setCellValueFactory(new PropertyValueFactory<>("rank")); // (Dòng này ĐÚNG)
 
-        TableColumn<RankingData, String> colUser = new TableColumn<>("Người chơi");
+        TableColumn<RankingData, String> colUser = new TableColumn<>("Username");
         colUser.setCellValueFactory(new PropertyValueFactory<>("username")); // (Dòng này ĐÚNG)
 
-        TableColumn<RankingData, Integer> colScore = new TableColumn<>("Điểm");
+        TableColumn<RankingData, Integer> colScore = new TableColumn<>("Score");
         // SỬA DÒNG NÀY:
         colScore.setCellValueFactory(new PropertyValueFactory<>("totalScore")); // Từ "score"
 
-        TableColumn<RankingData, Integer> colWins = new TableColumn<>("Số trận thắng");
+        TableColumn<RankingData, Integer> colWins = new TableColumn<>("Total Win");
         // SỬA DÒNG NÀY:
         colWins.setCellValueFactory(new PropertyValueFactory<>("totalWins")); // Từ "wins"
 

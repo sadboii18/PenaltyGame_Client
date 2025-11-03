@@ -198,6 +198,8 @@ public class MatchController {
         selectedZone = -1; // Reset lựa chọn ô
         remainingSeconds = 15; // Reset thời gian đếm ngược
         
+        matchView.showRoleAnnouncement(myRole);
+        
         matchView.setGoalkeeperMode(myRole.equals("GOALKEEPER"));
         matchView.resetField(); // Reset hiển thị sân
         matchView.enableChoosingZone(); // Cho phép chọn ô
